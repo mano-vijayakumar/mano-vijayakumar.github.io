@@ -1,104 +1,71 @@
+
 Title: Klow Studio: What It Is and How to Use It
 Date: 2026-12-24
 Category: GenAI
 Tags: klow-studio, low-code, automation, workflows, no-code, ai
 Slug: klow-studio-what-it-is-and-how-to-use-it
-# Klow Studio: An Overview and Getting-Started Guide
 
-Plenty of routine jobs follow one pattern: an event occurs, you collect some information, adjust it, and pass it on. A daily morning report, a response to a customer, an overdue-invoice reminder or a social post based on a blog article all fit this mould.
+A lot of daily work boils down to this: something happens, you grab some data, tweak it and send it on. Think of morning reports, customer replies, invoice reminders or social posts drafted from a blog.
 
-You could write a separate script for each, but you would then need to host and schedule it, protect its credentials, record its runs and repair it when it fails. **Klow Studio** takes care of that work so you can concentrate on the steps themselves.
+Scripting each of these is possible, but the script is only the start. It needs a server, a schedule, safe storage for secrets, logs and ongoing fixes. Klow Studio looks after all of that, leaving you to design the steps.
 
-This guide covers what Klow Studio is, how it is structured and how to create your first workflow.
+## Meet Klow Studio
 
-## What is Klow Studio?
+Klow Studio is a low-code workflow builder. You drop **nodes** onto a canvas, wire them together and get a **workflow** that runs whenever its trigger fires. The editor is built with React and React Flow, while a FastAPI server runs the workflows and stores them in MongoDB.
 
-Klow Studio is a **low-code tool for designing workflows**. You create an automation by arranging **nodes** on a canvas and linking them in sequence. Each node has a single task, and together they make a **workflow** that runs automatically when triggered.
+With it, you can:
 
-The editor is a React application built with React Flow. A FastAPI backend executes the workflows and saves them in MongoDB.
+- Call REST and GraphQL APIs
+- Reshape data with no-code nodes or a safe mini-language
+- Work with CSV and Excel files, web pages and databases
+- Message people on email, Telegram, Slack, Discord or WhatsApp
+- Publish to LinkedIn, Facebook and Instagram
+- Use OpenAI, Gemini, Groq, Ollama or llama.cpp models, with tools and memory
+- Describe what you want in plain English and have the workflow built
 
-### Capabilities
+It suits developers tired of hosting small services, business teams who prefer forms to code, and anyone prototyping AI assistants.
 
-- Connect to any REST or GraphQL API and work with its response
-- Reshape data using no-code nodes or a small, safe expression language
-- Read CSV and Excel files, scrape websites and query databases
-- Send messages through email, Telegram, Slack, Discord or WhatsApp
-- Post to LinkedIn, Facebook and Instagram
-- Add AI models (OpenAI, Gemini, Groq, Ollama, llama.cpp) as steps, with tools and memory
-- Generate a workflow from a plain-English description
+## The basics
 
-## Who is it for?
+Every workflow has **one trigger** followed by steps, read from left to right.
 
-- **Developers** who want automation without building and hosting a new service every time.
-- **Operations and business teams** who need reports, reminders and alerts without coding. The work is mostly completing forms.
-- **Teams experimenting with AI assistants** that must call APIs, read data and respond in chat apps.
-
-## Core components
-
-### 1. Workflows
-
-A workflow starts with **one trigger**, followed by steps that run from left to right.
-
-```
-[Trigger] → [Step] → [Step] → [Step]
-```
-
-### 2. Triggers: what starts a workflow
-
-| Trigger | Starts when | Typical use |
+| Trigger | When it runs | Good for |
 |---|---|---|
-| **Manual** | You click **Run** (it can request inputs) | Testing and one-time tasks |
-| **Webhook** | An external system calls the workflow's URL | Website form entries |
-| **Schedule** | Once, at intervals of minutes or hours, or daily at a chosen time | Reports and reminders |
-| **Telegram** | A user messages your bot | Chat assistants |
+| **Manual** | You press **Run**, with optional inputs | Tests and one-off jobs |
+| **Webhook** | Another system calls its URL | Website forms |
+| **Schedule** | Once, every few minutes or hours, or daily | Reports and reminders |
+| **Telegram** | Someone messages your bot | Chatbots |
 
-### 3. Nodes: the actions
+Nodes live in the **+** menu:
 
-You choose nodes from the **+** menu, where they are organised by category.
-
-| Category | Examples | Purpose |
-|---|---|---|
-| **HTTP** | HTTP Request, GraphQL, Check Links | API calls |
-| **Data** | Code, Edit Fields, Filter, Sort, Limit, Merge, Aggregate, Remove Duplicates, Date & Time, Crypto | Transforming and calculating |
-| **Flow** | Continue If, Stop and Error, Wait, Loop Until, For Each, Execute Workflow, Run Workflow Later | Control and branching |
-| **Web** | HTML Scrape, Extract Links | Collecting web page data |
-| **Files and spreadsheets** | CSV, Read Excel, Convert to File, Extract from File | File handling |
-| **Messaging** | Send Email, Slack, Discord, Telegram, WhatsApp | Notifications |
-| **Apps** | LinkedIn, Facebook, Instagram, Shopify, Brave Search | External services |
-| **Database** | MongoDB | Storing and retrieving your data |
-| **AI** | AI Agent, Classify, Text to Workflow | Working with language models |
-
-### 4. Credentials: secure key storage
-
-You save each API key or token once under **Credentials**, then select it from a dropdown in any node that needs it. Keys are **encrypted** in the database (AES-256-GCM) and are never displayed in full again, only their last four characters. Every credential belongs to a single user.
-
-### 5. Activity: run history
-
-Each run is logged with its trigger and status (**Running**, **Succeeded** or **Failed**). Opening a run shows the inputs and outputs of every step, which makes this the place to troubleshoot.
-
-## Passing data: `body` and aliases
-
-This concept is central to Klow Studio.
-
-- Each node has a short name, known as its **alias**. The trigger is always called `start`.
-- Each node saves its result under its alias in a shared object named **`body`**.
-- Later nodes can access earlier results using a **path** inside double braces.
-
-```
-body
-├── start      ← trigger data (message, form fields, inputs)
-├── http       ← HTTP node: output, statusCode, headers
-└── code       ← Code node: result
-```
-
-| Expression | Returns |
+| Group | Includes |
 |---|---|
-| `{{body.start.name}}` | The trigger input called `name` |
-| `{{body.http.output.city}}` | The `city` field in the API's JSON response |
-| `{{body.http.statusCode}}` | The HTTP status code, such as `200` |
-| `{{body.code.result}}` | The Code node's computed value |
+| **HTTP** | HTTP Request, GraphQL, Check Links |
+| **Data** | Code, Edit Fields, Filter, Sort, Limit, Merge, Aggregate, Remove Duplicates, Date & Time, Crypto |
+| **Flow** | Continue If, Stop and Error, Wait, Loop Until, For Each, Execute Workflow, Run Workflow Later |
+| **Web** | HTML Scrape, Extract Links |
+| **Files and spreadsheets** | CSV, Read Excel, Convert to File, Extract from File |
+| **Messaging** | Send Email, Slack, Discord, Telegram, WhatsApp |
+| **Apps** | LinkedIn, Facebook, Instagram, Shopify, Brave Search |
+| **Database** | MongoDB |
+| **AI** | AI Agent, Classify, Text to Workflow |
 
-Paths mirror the structure of the data: a dot moves into an object (`.city`), and `[0]` selects the first item in a list. You can also combine paths with ordinary text:
+**Credentials** hold your API keys and tokens. Save one once, then pick it from a list in any node. Each is private to its owner, encrypted with AES-256-GCM and only ever shown as its last four characters after saving.
+
+**Activity** is your run history. It records what started each run, whether it is Running, Succeeded or Failed, and what went into and out of every step.
+
+## How data travels
+
+This is the most important idea to learn. Each node has an **alias**, a short name, and the trigger's is always `start`. Results are stored under these names in a shared object called **`body`**. Later steps fetch them using paths in double braces.
+
+| Path | What you get |
+|---|---|
+| `{{body.start.name}}` | The trigger's `name` input |
+| `{{body.http.output.city}}` | `city` from the API response |
+| `{{body.http.statusCode}}` | The status code, such as `200` |
+| `{{body.code.result}}` | The Code node's answer |
+
+Use a dot to go into an object and `[0]` for the first item in a list. Paths can sit inside normal sentences:
 
 ```
 Hello {{body.start.name}}, your order {{body.start.orderId}} has shipped.
@@ -106,7 +73,7 @@ Hello {{body.start.name}}, your order {{body.start.orderId}} has shipped.
 
 ## The Code node
 
-If no dedicated node suits your need, the **Code** node calculates a value using a small, **sandboxed** language similar to Python.
+Use this when no ready-made node fits. It runs a small, sandboxed, Python-like language.
 
 ```
 t = strip(body.start.name)
@@ -114,121 +81,87 @@ greeting = "Hello " + upper(t)
 {"text": greeting, "length": len(t)}
 ```
 
-- Every `name = ...` line defines a variable.
-- The **final line becomes the result**, which later nodes read as `body.code.result`.
-- Within Code, write `body...` **without** `{{ }}`.
-- List comprehensions are supported: `[r.name for r in body.csv.rows if number(r.age) > 30]`.
-- Only an approved set of functions is available, including `len`, `str`, `number`, `upper`, `lower`, `strip`, `split`, `join`, `replace`, `contains`, `sum`, `min`, `max`, `sorted`, `unique`, `json_parse`, `now`, `date` and `today`.
-- Imports and method calls such as `text.upper()` are **deliberately blocked** to keep shared servers safe.
+The last line is the output, available as `body.code.result`. Write `body` paths here without braces. List comprehensions work, for example `[r.name for r in body.csv.rows if number(r.age) > 30]`.
 
-## AI features
+You get a fixed set of functions, including `len`, `str`, `number`, `upper`, `lower`, `strip`, `split`, `join`, `replace`, `contains`, `sum`, `min`, `max`, `sorted`, `unique`, `json_parse`, `now`, `date` and `today`. Imports and method calls like `text.upper()` are blocked for safety.
 
-### AI Agent
+## Adding AI
 
-The **AI Agent** node responds to a prompt and returns the answer as `body.<alias>.output`. It has three connectors at the bottom:
+The **AI Agent** node answers a prompt and saves the reply as `body.<alias>.output`. It accepts:
 
-- **Chat Model** (required): OpenAI, Gemini, Groq, Ollama or llama.cpp, each with its own credential.
-- **Memory** (optional): retains recent exchanges for each session so conversations can continue.
-- **Tools** (optional): used at the agent's discretion. They include an HTTP Request Tool, Read Web Page Tool, Calculator, MongoDB Tool, Brave Search, Data Analysis Tool for spreadsheet rows and Workflow Tool for running another workflow.
+- **A chat model (required):** any of the providers listed earlier, with its own credential.
+- **Memory (optional):** keeps recent messages for each session.
+- **Tools (optional):** HTTP Request, Read Web Page, Calculator, MongoDB, Brave Search, Data Analysis and Workflow. The agent decides when to call them.
 
-With the Data Analysis Tool, the model writes a short query such as "top segment by sales" and the application performs the exact calculation. The model never does the arithmetic itself.
+For spreadsheet questions, the Data Analysis tool has the model write a small query while the app does the maths, so totals are calculated exactly.
 
-### Text to Workflow
+**Text to Workflow** builds a draft from your description. Attach a chat model and click **Generate workflow**. The server rejects unsupported nodes, invalid fields and references that don't point to earlier steps. You also get a to-do list, such as choosing credentials.
 
-Add a **Text to Workflow** node, describe your goal (for example, "Every morning, fetch the weather and email me a summary"), connect a chat model and click **Generate workflow**. Before displaying the design, the server checks that:
+## Try it: your first workflow
 
-- every node is one it can run
-- all fields are valid
-- references point only to earlier steps
-
-You receive the nodes along with a checklist of remaining tasks, such as choosing credentials.
-
-## Building your first workflow
-
-This example sends a word to a text-reversing API and returns the result. Assume the API behaves as follows:
+Suppose an API reverses any word you send it:
 
 ```
 curl "https://api.example.com/reverse?input=one"
 # {"input": "one", "output": "eno"}
 ```
 
-### 1. Create a workflow
+1. Open **Workflows** and create a new one.
+2. Click **+**, choose **Manual Trigger** and add a text input called `name`.
+3. Click the next **+** and choose **HTTP**.
+4. Set **Method** to `GET` and **URI** to `https://api.example.com/reverse`.
+5. Under **Advanced parameters**, open **Queries** and add `input` with the value `{{body.start.name}}`.
+6. Click **Run** and type `hello`.
 
-Go to **Workflows** and start a new one. You will see a single **+** on the canvas.
-
-### 2. Add a trigger and input
-
-1. Click **+** and select **Manual Trigger**.
-2. Open the trigger and add a **text** input called `name`.
-
-### 3. Add an HTTP node
-
-1. Click the **+** after the trigger and select **HTTP**.
-2. Set **Method** to `GET`.
-3. Enter `https://api.example.com/reverse` as the **URI**.
-4. Expand **Advanced parameters**, open **Queries**, and add the key `input` with the value `{{body.start.name}}`.
-
-### 4. Test it
-
-Click **Run**, type `hello` and open the HTTP step's output:
+The HTTP step returns:
 
 ```
 { "input": "hello", "output": "olleh" }
 ```
 
-The reversed word is available at `{{body.http.output.output}}`. From here, you can send it by email, post it to Slack or return it as a chat reply.
+Use `{{body.http.output.output}}` to pass the result to an email, Slack message or chat reply.
 
-## Going live: Draft, Published and Enabled
+## Going live
 
-- **Draft:** the workflow is still being edited and can only be run manually.
-- **Published and Enabled:** the workflow is live. Webhook, Schedule and Telegram triggers work only in this state.
+A **Draft** only runs manually. For Webhook, Schedule and Telegram triggers to fire, the workflow must be both **Published** and **Enabled**. These are two separate switches, so check both if nothing happens.
 
-**Published and Enabled are separate switches.** A workflow that is Published but not Enabled will not respond, a frequent reason why nothing seems to happen.
+## When things go wrong
 
-## Troubleshooting with Activity
+Open the run in **Activity**. Each step shows ✓ or ✕ and its duration. Click the failed one to see its inputs and error.
 
-1. Open **Activity** and locate the run.
-2. Check the canvas, where each step shows ✓ or ✕ and its duration.
-3. Select the failed step to view its **error** and **inputs**, with path values filled in.
-
-| Symptom | Probable cause |
+| Problem | Check |
 |---|---|
-| No run appears | Workflow not enabled, or trigger not configured |
-| HTTP error 401 or 403 | Missing or incorrect API key |
-| `No field 'x'` | A path refers to a nonexistent alias or field |
-| Successful run but nothing sent | A **Continue If** node halted it |
+| No run listed | Is the trigger set up and the workflow live? |
+| Status 401 or 403 | Is the API key correct? |
+| `No field 'x'` | Does the alias or field exist? |
+| Success, but nothing sent | Did **Continue If** stop it? |
 
-## Common uses
+## Ideas to build
 
-- **Scheduled digests:** gather news or data each morning, summarise it with AI and share it in a chat or channel.
-- **Chat assistants:** answer questions on Telegram or WhatsApp, check orders or hand over to a person.
-- **E-commerce follow-ups:** send order updates, reorder reminders, abandoned-cart prompts and review requests.
-- **Lead capture:** receive a website form through a webhook, qualify the lead with AI and alert the owner.
-- **Content pipelines:** turn blog articles into social drafts, approve them in chat and publish.
-- **Spreadsheet Q&A:** upload sales data and ask questions in everyday language.
-- **Simple APIs:** pair a webhook with **Respond to Webhook** to create an HTTP endpoint.
+- A daily AI summary of news or data
+- A Telegram or WhatsApp assistant that checks orders or hands over to a person
+- Shop follow-ups such as order updates, cart nudges and review requests
+- Lead capture that qualifies form entries and alerts the owner
+- Social drafts from blog posts, approved in chat before publishing
+- Plain-language questions about a sales spreadsheet
+- A simple API using a webhook and **Respond to Webhook**
 
-## Tips for building workflows
+## Handy habits
 
-1. **Summarise the idea in one sentence first:** "When X happens, get Y, and send Z." Each part becomes a node.
-2. **Try APIs outside Klow first** using curl or their documentation. The JSON returned is what appears in `body.<alias>.output`.
-3. **Add one node at a time,** running the workflow and checking Activity after each.
-4. **Choose dedicated nodes** such as Filter, Sort or Edit Fields over Code where possible, as they are easier to read.
-5. **Store secrets in Credentials,** never in ordinary fields.
-6. **Prepare for bad input,** such as blank values, unexpected text or "not found" responses.
+1. Describe the job in one line: "When X happens, get Y and send Z."
+2. Test APIs with curl or their documentation first.
+3. Add one node at a time and check Activity.
+4. Prefer ready-made nodes over code.
+5. Keep secrets in Credentials.
+6. Plan for empty, odd or missing data.
 
-## Limitations
+## Limits
 
-- **Waiting time:** each step can wait for at most **5 minutes**.
-- **Nested workflows:** workflows can call others up to **3 levels** deep.
-- **Webhook and Schedule triggers:** the workflow must be Published and Enabled. On serverless hosting, schedules depend on a cron job calling the server every minute.
-- **Telegram bots:** a bot linked to one Klow server cannot also be polled by another.
+- Each step can wait for up to 5 minutes.
+- Workflows can call other workflows up to 3 levels deep.
+- On serverless hosting, schedules need a cron job that calls the server every minute.
+- A Telegram bot connected to one Klow server can't be polled by another.
 
-## Summary
+## In short
 
-- **Triggers** start workflows.
-- Each **node** performs one task.
-- **`body`** carries results forward under each node's alias.
-- **Activity** shows exactly what happened.
-
-Once you understand these ideas, you can turn most "when this happens, do that" tasks into workflows without hosting any code yourself.
+Triggers start the flow, nodes do the work, `body` carries results forward and Activity shows what happened. With those four ideas, you can automate most "when this, do that" jobs without hosting code yourself.
