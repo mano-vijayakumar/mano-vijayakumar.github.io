@@ -1,5 +1,5 @@
 Title: RAG Directory - Core Concepts and Vector Databases
-Date: 2026-12-29
+Date: 2026-12-30
 Category: GenAI
 Tags: GenAI, RAG, LLM, vector-database, embeddings, directory
 Slug: rag-directory-core-concepts-vector-databases
